@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合规术语手册 · Compliance Glossary</title>
+<style>
+:root{
+  --bg:#f6f8fa; --card:#ffffff; --ink:#1f2328; --muted:#656d76; --line:#d0d7de;
+  --blue:#0969da; --blue-bg:#ddf4ff; --green:#1a7f37; --green-bg:#dafbe1;
+  --orange:#bc4c00; --orange-bg:#fff1e5; --purple:#8250df; --purple-bg:#fbefff;
+}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+  margin:0;background:var(--bg);color:var(--ink);line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:40px 20px 60px}
+h1{font-size:28px;margin:0 0 4px}
+p.sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+.searchbox{width:100%;padding:12px 16px;font-size:16px;border:1px solid var(--line);
+  border-radius:10px;outline:none;background:var(--card);margin-bottom:16px}
+.searchbox:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-bg)}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.catbtn{padding:6px 14px;border-radius:16px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:13px;cursor:pointer}
+.catbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.count{color:var(--muted);font-size:13px;margin:0 0 12px;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:22px 24px;margin-bottom:16px}
+.card h2{font-size:19px;margin:0 0 2px}
+.en{color:var(--muted);font-size:13px;font-weight:400;margin-left:8px}
+.tag{display:inline-block;font-size:11px;padding:2px 10px;border-radius:10px;
+  margin-bottom:10px;background:var(--blue-bg);color:var(--blue)}
+.tag.intl{background:var(--blue-bg);color:var(--blue)}
+.tag.concept{background:var(--green-bg);color:var(--green)}
+.tag.screening{background:var(--orange-bg);color:var(--orange)}
+.tag.cn{background:var(--purple-bg);color:var(--purple)}
+.one{font-size:14px;color:var(--muted);font-style:italic;margin:0 0 14px;
+  padding-left:12px;border-left:3px solid var(--line)}
+.card p{margin:0 0 10px;font-size:14.5px}
+.basis,.practice{margin-top:14px;padding:10px 14px;border-radius:8px;font-size:13.5px}
+.basis{background:var(--bg)}
+.practice{background:var(--green-bg);border-left:3px solid var(--green)}
+.lbl{font-weight:600;font-size:12px;margin-right:6px}
+footer{margin-top:32px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:16px}
+.hidden{display:none}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>合规术语手册</h1>
+  <p class="sub">面向金融从业者的 AML / FATF / 受益所有人概念通俗化整理 · 持续补充</p>
+  <input class="searchbox" id="q" type="search" placeholder="搜索术语：受益所有人、PEP、FATF、尽调……">
+  <div class="cats" id="cats">
+    <button class="catbtn active" data-cat="all">全部</button>
+    <button class="catbtn" data-cat="intl">国际框架</button>
+    <button class="catbtn" data-cat="concept">核心概念</button>
+    <button class="catbtn" data-cat="screening">名单筛查</button>
+    <button class="catbtn" data-cat="cn">中国监管</button>
+  </div>
+  <p class="count" id="count"></p>
+  <div id="list"></div>
+  <footer>
+    本手册为公开监管知识的通俗化整理，供学习参考，不构成法律意见；具体执行口径以现行法律法规和监管要求为准。<br>
+    由 GitHub Pages 自动发布 ·
+    <a href="https://github.com/nigellic-hash/compliance-glossary" target="_blank" rel="noopener">源码仓库</a>
+  </footer>
+</div>
+<script src="data/terms.js"></script>
+<script>
+let curCat = "all", curQ = "";
+const CATNAMES = {intl:"国际框架", concept:"核心概念", screening:"名单筛查", cn:"中国监管"};
+
+function render(){
+  const q = curQ.trim().toLowerCase();
+  const list = TERMS.filter(t => {
+    if (curCat !== "all" && t.cat !== curCat) return false;
+    if (!q) return true;
+    return (t.zh + t.en + t.one + t.body.join("") + t.practice + (t.basis||"")).toLowerCase().includes(q);
+  });
+  document.getElementById("count").textContent = "共 " + list.length + " 条";
+  const el = document.getElementById("list");
+  el.innerHTML = list.map(t => `
+    <div class="card" id="t-${t.id}">
+      <span class="tag ${t.cat}">${CATNAMES[t.cat]}</span>
+      <h2>${t.zh}<span class="en">${t.en}</span></h2>
+      <p class="one">${t.one}</p>
+      ${t.body.map(p => `<p>${p}</p>`).join("")}
+      <div class="basis"><span class="lbl">依据</span>${t.basis}</div>
+      <div class="practice"><span class="lbl">实践视角</span>${t.practice}</div>
+    </div>
+  `).join("") || '<p style="color:var(--muted)">没有匹配的术语，换个关键词试试。</p>';
+}
+
+document.getElementById("q").addEventListener("input", e => { curQ = e.target.value; render(); });
+document.getElementById("cats").addEventListener("click", e => {
+  const btn = e.target.closest(".catbtn"); if (!btn) return;
+  document.querySelectorAll(".catbtn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); curCat = btn.dataset.cat; render();
+});
+render();
+</script>
+</body>
+</html>
